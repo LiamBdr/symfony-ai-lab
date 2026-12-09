@@ -1,0 +1,15 @@
+{% props id = '', author = 'agent', label = '', text = '' %}
+
+{% if author == 'visitor' %}
+    <article data-entry-id="{{ id }}" data-author="visitor" class="flex justify-end py-4">
+        <div class="max-w-[85%] rounded-3xl rounded-tr-md bg-surface px-4 py-2 text-start text-foreground">
+            <p data-role="label" class="mb-1 text-xs font-mono text-foreground/60">{{ label }}</p>
+            <p data-role="text" class="leading-relaxed text-[15px] whitespace-pre-wrap [word-break:break-word]">{{ text }}</p>
+        </div>
+    </article>
+{% else %}
+    <article data-entry-id="{{ id }}" data-author="{{ author }}" class="py-4 text-foreground group">
+        <p data-role="label" class="mb-1 text-xs font-medium font-mono group-data-[author=alan]:text-primary text-foreground/70 tracking-tight">{{ label }}</p>
+        <div data-role="text" class="prose max-w-none prose-code:rounded-md prose-pre:rounded-2xl prose-pre:bg-surface text-sm font-mono leading-relaxed prose-a:text-primary prose-code:text-foreground prose-headings:text-foreground prose-pre:text-foreground prose-strong:text-foreground text-foreground tracking-tighter">{{ text }}</div>
+    </article>
+{% endif %}

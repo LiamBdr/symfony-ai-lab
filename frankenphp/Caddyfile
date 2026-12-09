@@ -27,12 +27,28 @@
 	}
 
 	root /app/public
-	# Compressed SSE streams cost memory per connection and enable BREACH-style attacks
-	@compressible {
-		not path /.well-known/mercure*
-		not vars {http.request.orig_uri.path} /chat/stream
-	}
+	@compressible not path /.well-known/mercure*
 	encode @compressible zstd br gzip
+
+	mercure {
+		name default
+		issuer {$MERCURE_TRUSTED_ISSUERS:https://localhost} {
+			publisher {
+				jwt {env.MERCURE_PUBLISHER_JWT_KEY} {env.MERCURE_PUBLISHER_JWT_ALG}
+			}
+			subscriber {
+				jwt {env.MERCURE_SUBSCRIBER_JWT_KEY} {env.MERCURE_SUBSCRIBER_JWT_ALG}
+			}
+		}
+		resource_identifier {$MERCURE_PUBLIC_URL:https://localhost/.well-known/mercure}
+		anonymous
+		subscriptions
+		transport bolt {
+			size 2000
+			cleanup_frequency 0.3
+		}
+		{$MERCURE_EXTRA_DIRECTIVES}
+	}
 
 	vulcain
 

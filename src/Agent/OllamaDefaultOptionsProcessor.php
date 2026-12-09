@@ -11,8 +11,9 @@ final class OllamaDefaultOptionsProcessor implements InputProcessorInterface
     {
         $input->setOptions([
             'think' => false,
-            'num_predict' => 500,
+            'num_predict' => 60,
             'num_thread' => 3,
+            'temperature' => 0.8,
             ...$input->getOptions(),
         ]);
     }

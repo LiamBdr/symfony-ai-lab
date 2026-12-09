@@ -24,9 +24,9 @@
  */
 return [
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
-    'marked' => ['version' => '18.1.1'],
     'dompurify' => ['version' => '3.4.17'],
     'preline' => ['version' => '5.0.0'],
     '@hotwired/stimulus' => ['version' => '3.2.2'],
     '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
+    'marked' => ['version' => '18.1.2'],
 ];

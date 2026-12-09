@@ -17,12 +17,7 @@ services:
     environment:
       FRANKENPHP_WORKER_CONFIG: watch
       FRANKENPHP_SITE_CONFIG: hot_reload
-      # Mercure hub used by FrankenPHP hot reload only (dev)
-      CADDY_SERVER_EXTRA_DIRECTIVES: |
-        mercure {
-          name default
-          anonymous
-        }
+      MERCURE_EXTRA_DIRECTIVES: debugger
       # See https://xdebug.org/docs/all_settings#mode
       XDEBUG_MODE: "${XDEBUG_MODE:-develop}"
       APP_ENV: "${APP_ENV:-dev}"
@@ -43,5 +38,16 @@ services:
         published: ${HTTP3_PORT:-443}
         protocol: udp
     tty: true
+
+  worker:
+    image: ${IMAGES_PREFIX:-}app-php-dev
+    build:
+      context: .
+      target: frankenphp_dev
+    volumes:
+      - ./:/app
+    environment:
+      APP_ENV: "${APP_ENV:-dev}"
+      XDEBUG_MODE: "off"
 ###> symfony/mercure-bundle ###
 ###< symfony/mercure-bundle ###

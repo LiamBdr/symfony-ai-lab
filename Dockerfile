@@ -27,6 +27,8 @@ RUN <<-EOF
 		apcu \
 		intl \
 		opcache \
+		pcntl \
+		redis \
 		zip
 	rm -rf /var/lib/apt/lists/*
 EOF

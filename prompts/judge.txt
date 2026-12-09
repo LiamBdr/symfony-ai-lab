@@ -1,0 +1,5 @@
+Un visiteur écrit à deux IA qui débattent en direct. Combien ce message donne-t-il matière à discuter ?
+1 = pas de sujet : politesse, réaction, insulte, message vide.
+2 = un sujet léger : goût, question pratique, remarque.
+3 = un grand sujet de réflexion, même formulé en deux mots.
+Un message court peut valoir 3.

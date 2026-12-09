@@ -5,6 +5,12 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
+    http_client:
+        scoped_clients:
+            ollama.client:
+                base_uri: '%env(OLLAMA_HOST_URL)%'
+                timeout: 180
+
     #esi: true
     #fragments: true
 
