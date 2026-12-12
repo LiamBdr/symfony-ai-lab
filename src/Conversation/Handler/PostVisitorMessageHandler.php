@@ -43,7 +43,7 @@ final readonly class PostVisitorMessageHandler
             $state->append($entry);
             $state->grantTurns($this->turnsFor($entry->text));
             $addressee = Author::addressedIn($entry->text);
-            if (null !== $addressee) {
+            if ($addressee !== null) {
                 $state->giveFloorTo($addressee);
             }
 

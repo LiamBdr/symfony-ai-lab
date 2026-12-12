@@ -115,7 +115,7 @@ final class ConversationState
 
     public function completeTurn(string $text, \DateTimeImmutable $now): ConversationEntry
     {
-        if (null === $this->current) {
+        if ($this->current === null) {
             throw new \LogicException('No turn is in progress.');
         }
 

@@ -12,7 +12,7 @@ final class TurnPromptBuilder
     public function build(ConversationState $state, Author $speaker): MessageBag
     {
         $entries = \array_slice($state->messages, -self::CONTEXT_WINDOW);
-        if ([] === $entries) {
+        if ($entries === []) {
             return new MessageBag(Message::ofUser(\sprintf('Lance la conversation avec %s en lui posant une question simple sur une idée ou une opinion.', $speaker->partner()->label())));
         }
 
@@ -25,7 +25,7 @@ final class TurnPromptBuilder
                 continue;
             }
 
-            if ([] !== $otherVoices) {
+            if ($otherVoices !== []) {
                 $messages[] = Message::ofUser(implode("\n\n", $otherVoices));
                 $otherVoices = [];
             }
@@ -34,8 +34,8 @@ final class TurnPromptBuilder
         }
 
         $waitingVisitors = $state->waitingVisitorLabels();
-        if ([] !== $waitingVisitors) {
-            $alone = 1 === \count($waitingVisitors);
+        if ($waitingVisitors !== []) {
+            $alone = \count($waitingVisitors) === 1;
             $otherVoices[] = \sprintf(
                 '%s %s de te parler : %s.',
                 implode(' et ', $waitingVisitors),
@@ -44,7 +44,7 @@ final class TurnPromptBuilder
             );
         }
 
-        $messages[] = Message::ofUser([] !== $otherVoices ? implode("\n\n", $otherVoices) : 'Continue la conversation.');
+        $messages[] = Message::ofUser($otherVoices !== [] ? implode("\n\n", $otherVoices) : 'Continue la conversation.');
 
         return new MessageBag(...$messages);
     }

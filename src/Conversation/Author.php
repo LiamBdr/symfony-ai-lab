@@ -10,7 +10,7 @@ enum Author: string
 
     public static function addressedIn(string $text): ?self
     {
-        if (1 !== preg_match('/(?<!\p{L})('.self::Ada->value.'|'.self::Alan->value.')(?!\p{L})/iu', $text, $match)) {
+        if (preg_match('/(?<!\p{L})('.self::Ada->value.'|'.self::Alan->value.')(?!\p{L})/iu', $text, $match) !== 1) {
             return null;
         }
 
@@ -19,7 +19,7 @@ enum Author: string
 
     public function isAgent(): bool
     {
-        return self::Visitor !== $this;
+        return $this !== self::Visitor;
     }
 
     public function label(): string

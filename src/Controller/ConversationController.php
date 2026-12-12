@@ -85,7 +85,7 @@ final class ConversationController extends AbstractController
         PendingInterventions $pendingInterventions,
     ): JsonResponse {
         $visitorLabel = $this->visitorLabel($request);
-        if (null === $visitorLabel) {
+        if ($visitorLabel === null) {
             return $this->json(['error' => 'Recharge la page pour pouvoir intervenir.'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -124,7 +124,7 @@ final class ConversationController extends AbstractController
     public function reset(Request $request): JsonResponse
     {
         $visitorLabel = $this->visitorLabel($request);
-        if (null === $visitorLabel) {
+        if ($visitorLabel === null) {
             return $this->json(['error' => 'Recharge la page pour pouvoir réinitialiser la conversation.'], Response::HTTP_BAD_REQUEST);
         }
 

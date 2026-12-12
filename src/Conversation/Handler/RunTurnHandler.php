@@ -66,7 +66,7 @@ final readonly class RunTurnHandler
 
         $this->logger->debug('{viewers} viewer(s) watching the conversation.', ['viewers' => $viewers]);
 
-        if (0 === $viewers) {
+        if ($viewers === 0) {
             $this->idle($state, Status::Paused);
 
             return;
@@ -126,7 +126,7 @@ final readonly class RunTurnHandler
 
         $reply = ReplyCleaner::clean($text, $visitors);
 
-        if ('' === $reply) {
+        if ($reply === '') {
             $this->fail($state, new GenerationFailedException('The model returned an empty reply.'));
 
             return;
@@ -156,7 +156,7 @@ final readonly class RunTurnHandler
         }
 
         $visitorEntryId = $this->store->pendingInterrupt($state->epoch);
-        if (null === $visitorEntryId) {
+        if ($visitorEntryId === null) {
             return false;
         }
 

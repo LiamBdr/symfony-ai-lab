@@ -45,7 +45,7 @@ final class ReplyCleaner
      */
     private static function salutation(array $labels): string
     {
-        return [] === $labels ? '' : implode(', ', $labels).', ';
+        return $labels === [] ? '' : implode(', ', $labels).', ';
     }
 
     private static function excerpt(string $raw, int $limit): UnicodeString
@@ -57,7 +57,7 @@ final class ReplyCleaner
 
         $excerpt = $text->slice(0, $limit);
         $sentences = $excerpt->match('/^.*[.!?…]/s');
-        if ([] !== $sentences) {
+        if ($sentences !== []) {
             return u($sentences[0]);
         }
 
@@ -69,13 +69,13 @@ final class ReplyCleaner
      */
     private static function addressed(UnicodeString $reply, array $labels): UnicodeString
     {
-        if ($reply->isEmpty() || [] === $labels) {
+        if ($reply->isEmpty() || $labels === []) {
             return $reply;
         }
 
         foreach ($labels as $label) {
             $animal = preg_quote(explode(' ', $label)[0], '/');
-            if ([] !== $reply->match('/(?<!\p{L})'.$animal.'(?!\p{L})/i')) {
+            if ($reply->match('/(?<!\p{L})'.$animal.'(?!\p{L})/i') !== []) {
                 return $reply;
             }
         }
@@ -106,7 +106,7 @@ final class ReplyCleaner
     {
         $matches = $text->match('/^[«"“]\s*(?<inner>[^«»"“”]*?)\s*[»"”]?$/');
 
-        return [] === $matches ? $text : u($matches['inner']);
+        return $matches === [] ? $text : u($matches['inner']);
     }
 
     private static function withoutNamePrefix(UnicodeString $text): UnicodeString

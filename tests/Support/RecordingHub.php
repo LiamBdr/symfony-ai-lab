@@ -81,7 +81,7 @@ final class RecordingHub implements HubInterface
     public function lastPayload(string $type): array
     {
         $indexes = array_keys($this->types(), $type, true);
-        \assert([] !== $indexes);
+        \assert($indexes !== []);
 
         return $this->payload($indexes[array_key_last($indexes)]);
     }

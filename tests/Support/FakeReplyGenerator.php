@@ -32,7 +32,7 @@ final class FakeReplyGenerator implements ReplyGenerator
     {
         $this->speakers[] = $speaker;
 
-        if (null !== $this->failure) {
+        if ($this->failure !== null) {
             throw $this->failure;
         }
 

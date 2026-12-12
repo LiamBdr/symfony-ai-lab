@@ -67,7 +67,7 @@ final class TurnPromptBuilderTest extends TestCase
     {
         $state = ConversationState::initial();
         for ($i = 1; $i <= 20; ++$i) {
-            $state->append(self::entry((string) $i, 0 === $i % 2 ? Author::Alan : Author::Ada, "Message {$i}"));
+            $state->append(self::entry((string) $i, $i % 2 === 0 ? Author::Alan : Author::Ada, "Message {$i}"));
         }
 
         $messages = new TurnPromptBuilder()->build($state, Author::Ada)->getMessages();
@@ -103,7 +103,7 @@ final class TurnPromptBuilderTest extends TestCase
 
     private static function entry(string $id, Author $author, string $text): ConversationEntry
     {
-        $label = Author::Visitor === $author ? 'Visiteur 4F2A' : $author->label();
+        $label = $author === Author::Visitor ? 'Visiteur 4F2A' : $author->label();
 
         return new ConversationEntry($id, $author, $label, $text, new \DateTimeImmutable('2026-10-20 12:00:00'));
     }

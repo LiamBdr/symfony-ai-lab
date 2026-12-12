@@ -37,7 +37,7 @@ final class VisitorIdentity
 
     public static function isValid(?string $id): bool
     {
-        return null !== $id && 1 === preg_match('/^[0-9a-f]{32}$/', $id);
+        return $id !== null && preg_match('/^[0-9a-f]{32}$/', $id) === 1;
     }
 
     public static function generate(): string

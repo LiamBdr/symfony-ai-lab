@@ -33,7 +33,7 @@ final readonly class MercureViewerCounter implements ViewerCounter
                 'timeout' => 5,
             ]);
 
-            if (404 === $response->getStatusCode()) {
+            if ($response->getStatusCode() === 404) {
                 return 0;
             }
 
