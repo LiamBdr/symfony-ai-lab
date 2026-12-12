@@ -32,6 +32,8 @@ final class ReplyCleanerTest extends TestCase
         yield 'opening quote never closed' => ['"Hibou rêveur, sache que', 'Hibou rêveur, sache que'];
         yield 'quoted word inside the sentence' => ['Il a dit « oui » trop vite.', 'Il a dit « oui » trop vite.'];
         yield 'quoted word at the start' => ['« Oui » est un mot doux.', '« Oui » est un mot doux.'];
+        yield 'emoji at the end' => ['Ils ont des pattes courtes ! 😺', 'Ils ont des pattes courtes !'];
+        yield 'emoji sequences inside' => ['Un lapin 🐰✨ peut bondir ! 🤸‍♂️🎢', 'Un lapin peut bondir !'];
         yield 'too long, cut after the last complete sentence' => [
             'Les abeilles dansent pour indiquer les fleurs. Mais rien ne prouve que cette danse soit aussi précise que le racontent les documentaires animaliers.',
             'Les abeilles dansent pour indiquer les fleurs.',

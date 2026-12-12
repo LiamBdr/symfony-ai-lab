@@ -55,7 +55,12 @@ final class ReplyCleaner
 
     private static function normalized(string $raw): string
     {
-        return self::withoutWrappingQuotes(self::withoutNamePrefix(self::withoutWrappingQuotes(trim($raw))));
+        return self::withoutWrappingQuotes(self::withoutNamePrefix(self::withoutWrappingQuotes(self::withoutEmoji($raw))));
+    }
+
+    private static function withoutEmoji(string $text): string
+    {
+        return trim((string) preg_replace('/\h*[\p{Extended_Pictographic}\p{Emoji_Modifier}\x{FE0F}\x{200D}]+/u', '', $text));
     }
 
     private static function withoutWrappingQuotes(string $text): string
