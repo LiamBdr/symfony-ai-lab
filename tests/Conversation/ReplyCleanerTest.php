@@ -50,7 +50,7 @@ final class ReplyCleanerTest extends TestCase
     #[DataProvider('addressings')]
     public function testTheReplyIsAddressedToTheWaitingVisitors(string $reply, array $labels, string $expected): void
     {
-        self::assertSame($expected, ReplyCleaner::address($reply, $labels));
+        self::assertSame($expected, ReplyCleaner::clean($reply, $labels));
     }
 
     /**
@@ -75,12 +75,12 @@ final class ReplyCleanerTest extends TestCase
 
     public function testAQuotedReplyToAVisitorIsNotAddressedTwice(): void
     {
-        self::assertSame('Loutre curieuse, je ne t’ai jamais vu !', ReplyCleaner::address(ReplyCleaner::clean('« Loutre curieuse, je ne t’ai jamais vu ! »'), ['Loutre curieuse']));
+        self::assertSame('Loutre curieuse, je ne t’ai jamais vu !', ReplyCleaner::clean('« Loutre curieuse, je ne t’ai jamais vu ! »', ['Loutre curieuse']));
     }
 
     public function testTheNameComesOnTopOfTheLengthLimit(): void
     {
-        $reply = ReplyCleaner::address(ReplyCleaner::clean(str_repeat('é', 300)), ['Loutre curieuse']);
+        $reply = ReplyCleaner::clean(str_repeat('é', 300), ['Loutre curieuse']);
 
         self::assertStringStartsWith('Loutre curieuse, é', $reply);
         self::assertSame(ReplyCleaner::MAX_LENGTH + mb_strlen('Loutre curieuse, '), mb_strlen($reply));
@@ -88,15 +88,22 @@ final class ReplyCleanerTest extends TestCase
 
     public function testTheNamesOfTheVisitorsDoNotCountInTheLengthLimit(): void
     {
-        $names = mb_strlen('Libellule malicieuse, ');
+        $raw = 'Libellule malicieuse, '.str_repeat('é', ReplyCleaner::MAX_LENGTH);
 
-        self::assertSame(ReplyCleaner::MAX_LENGTH + $names, mb_strlen(ReplyCleaner::clean(str_repeat('é', 300), $names)));
-        self::assertFalse(ReplyCleaner::exceedsMaxLength(str_repeat('é', ReplyCleaner::MAX_LENGTH + $names), $names));
+        self::assertSame($raw, ReplyCleaner::clean($raw, ['Libellule malicieuse']));
+        self::assertFalse(ReplyCleaner::exceedsMaxLength($raw, ['Libellule malicieuse']));
+        self::assertTrue(ReplyCleaner::exceedsMaxLength($raw.'é', ['Libellule malicieuse']));
+    }
+
+    public function testADecomposedAccentCountsAsOneCharacter(): void
+    {
+        self::assertFalse(ReplyCleaner::exceedsMaxLength(str_repeat("e\u{301}", ReplyCleaner::MAX_LENGTH)));
     }
 
     public function testACutReplyNeverExceedsTheMaximumLength(): void
     {
         self::assertLessThanOrEqual(ReplyCleaner::MAX_LENGTH, mb_strlen(ReplyCleaner::clean(str_repeat('é', 300))));
         self::assertLessThanOrEqual(ReplyCleaner::MAX_LENGTH, mb_strlen(ReplyCleaner::clean(str_repeat('ééé ', 80))));
+        self::assertLessThanOrEqual(ReplyCleaner::MAX_LENGTH, mb_strlen(ReplyCleaner::clean(str_repeat('é', 101).' fin')));
     }
 }

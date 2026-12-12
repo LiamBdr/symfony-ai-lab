@@ -88,7 +88,6 @@ final readonly class RunTurnHandler
         $this->announce($state, Status::Running);
         $turn = $state->startTurn(Uuid::v7()->toRfc4122());
         $visitors = $state->waitingVisitorLabels();
-        $names = [] === $visitors ? 0 : mb_strlen(implode(', ', $visitors).', ');
         $text = '';
 
         try {
@@ -99,7 +98,7 @@ final readonly class RunTurnHandler
 
             foreach ($stream->chunks() as $chunk) {
                 $text .= $chunk;
-                if (ReplyCleaner::exceedsMaxLength($text, $names)) {
+                if (ReplyCleaner::exceedsMaxLength($text, $visitors)) {
                     $stream->cancel();
 
                     break;
@@ -125,10 +124,7 @@ final readonly class RunTurnHandler
             return;
         }
 
-        $reply = ReplyCleaner::address(ReplyCleaner::clean($text, $names), $visitors);
-        if (mb_strlen($reply) > ReplyCleaner::MAX_LENGTH + $names) {
-            $reply = ReplyCleaner::address(ReplyCleaner::clean($text), $visitors);
-        }
+        $reply = ReplyCleaner::clean($text, $visitors);
 
         if ('' === $reply) {
             $this->fail($state, new GenerationFailedException('The model returned an empty reply.'));

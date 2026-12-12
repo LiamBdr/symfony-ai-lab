@@ -2,74 +2,125 @@
 
 namespace App\Conversation;
 
+use Symfony\Component\String\UnicodeString;
+
+use function Symfony\Component\String\u;
+
 final class ReplyCleaner
 {
     public const int MAX_LENGTH = 100;
 
-    public static function clean(string $raw, int $names = 0): string
+    /**
+     * @param list<string> $labels
+     */
+    public static function clean(string $raw, array $labels = []): string
     {
-        $limit = self::MAX_LENGTH + $names;
-        $text = self::normalized($raw);
-        if (mb_strlen($text) <= $limit) {
-            return $text;
+        $allowance = self::allowance($labels);
+        $reply = self::addressed(self::excerpt($raw, self::MAX_LENGTH + $allowance), $labels);
+        if ($reply->length() > self::MAX_LENGTH + $allowance) {
+            $reply = self::addressed(self::excerpt($raw, self::MAX_LENGTH), $labels);
         }
 
-        $excerpt = mb_substr($text, 0, $limit);
-        if (1 === preg_match('/^.*[.!?…]/su', $excerpt, $sentences)) {
-            return $sentences[0];
-        }
-
-        $excerpt = mb_substr($excerpt, 0, $limit - 1);
-        $lastSpace = mb_strrpos($excerpt, ' ');
-
-        return rtrim(false === $lastSpace ? $excerpt : mb_substr($excerpt, 0, $lastSpace)).'…';
-    }
-
-    public static function exceedsMaxLength(string $raw, int $names = 0): bool
-    {
-        return mb_strlen(self::normalized($raw)) > self::MAX_LENGTH + $names;
+        return $reply->toString();
     }
 
     /**
      * @param list<string> $labels
      */
-    public static function address(string $reply, array $labels): string
+    public static function exceedsMaxLength(string $raw, array $labels = []): bool
     {
-        if ('' === $reply || [] === $labels) {
+        return self::normalized($raw)->length() > self::MAX_LENGTH + self::allowance($labels);
+    }
+
+    /**
+     * @param list<string> $labels
+     */
+    private static function allowance(array $labels): int
+    {
+        return u(self::salutation($labels))->length();
+    }
+
+    /**
+     * @param list<string> $labels
+     */
+    private static function salutation(array $labels): string
+    {
+        return [] === $labels ? '' : implode(', ', $labels).', ';
+    }
+
+    private static function excerpt(string $raw, int $limit): UnicodeString
+    {
+        $text = self::normalized($raw);
+        if ($text->length() <= $limit) {
+            return $text;
+        }
+
+        $excerpt = $text->slice(0, $limit);
+        $sentences = $excerpt->match('/^.*[.!?…]/s');
+        if ([] !== $sentences) {
+            return u($sentences[0]);
+        }
+
+        return $excerpt->slice(0, $limit - 1)->beforeLast(' ')->trimEnd()->append('…');
+    }
+
+    /**
+     * @param list<string> $labels
+     */
+    private static function addressed(UnicodeString $reply, array $labels): UnicodeString
+    {
+        if ($reply->isEmpty() || [] === $labels) {
             return $reply;
         }
 
         foreach ($labels as $label) {
             $animal = preg_quote(explode(' ', $label)[0], '/');
-            if (1 === preg_match('/(?<!\p{L})'.$animal.'(?!\p{L})/iu', $reply)) {
+            if ([] !== $reply->match('/(?<!\p{L})'.$animal.'(?!\p{L})/i')) {
                 return $reply;
             }
         }
 
-        $firstWord = 1 === preg_match('/^\p{L}+/u', $reply, $matches) ? $matches[0] : '';
-        $keepsCase = \in_array($firstWord, [Author::Ada->label(), Author::Alan->label()], true)
-            || (mb_strlen($firstWord) > 1 && mb_strtoupper($firstWord) === $firstWord);
+        $firstWord = u($reply->match('/^\p{L}+/')[0] ?? '');
+        $keepsCase = \in_array($firstWord->toString(), self::agentNames(), true)
+            || ($firstWord->length() > 1 && $firstWord->upper()->equalsTo($firstWord));
 
-        return implode(', ', $labels).', '.($keepsCase ? $reply : mb_lcfirst($reply));
+        return ($keepsCase ? $reply : $reply->slice(0, 1)->lower()->append($reply->slice(1)->toString()))
+            ->prepend(self::salutation($labels));
     }
 
-    private static function normalized(string $raw): string
+    private static function normalized(string $raw): UnicodeString
     {
-        return self::withoutWrappingQuotes(self::withoutNamePrefix(self::withoutWrappingQuotes(self::withoutEmoji($raw))));
+        return u($raw)
+            |> self::withoutEmoji(...)
+            |> self::withoutWrappingQuotes(...)
+            |> self::withoutNamePrefix(...)
+            |> self::withoutWrappingQuotes(...);
     }
 
-    private static function withoutEmoji(string $text): string
+    private static function withoutEmoji(UnicodeString $text): UnicodeString
     {
-        return trim((string) preg_replace('/\h*[\p{Extended_Pictographic}\p{Emoji_Modifier}\x{FE0F}\x{200D}]+/u', '', $text));
+        return $text->replaceMatches('/\h*[\p{Extended_Pictographic}\p{Emoji_Modifier}\x{FE0F}\x{200D}]+/', '')->trim();
     }
 
-    private static function withoutWrappingQuotes(string $text): string
+    private static function withoutWrappingQuotes(UnicodeString $text): UnicodeString
     {
-        return 1 === preg_match('/^[«"“]\s*(?<inner>[^«»"“”]*?)\s*[»"”]?$/u', $text, $matches) ? $matches['inner'] : $text;
+        $matches = $text->match('/^[«"“]\s*(?<inner>[^«»"“”]*?)\s*[»"”]?$/');
+
+        return [] === $matches ? $text : u($matches['inner']);
     }
 
-    private static function withoutNamePrefix(string $raw): string
+    private static function withoutNamePrefix(UnicodeString $text): UnicodeString
     {
-        return trim((string) preg_replace('/^(?:\*\*)?(?:Alan|Ada)(?:\*\*)?\s*:\s*/u', '', trim($raw)));
+        $names = implode('|', array_map(static fn (string $name): string => preg_quote($name, '/'), self::agentNames()));
+
+        return $text->trim()->replaceMatches('/^(?:\*\*)?(?:'.$names.')(?:\*\*)?\s*:\s*/', '')->trim();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function agentNames(): array
+    {
+        return [Author::Ada->label(), Author::Alan->label()];
     }
 }
