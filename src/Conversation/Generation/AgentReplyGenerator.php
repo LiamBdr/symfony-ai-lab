@@ -31,7 +31,7 @@ final readonly class AgentReplyGenerator implements ReplyGenerator
         };
 
         try {
-            return new ExecutionReplyStream($agent->call($context, ['stream' => true]));
+            return new ExecutionReplyStream($agent->call($context, ['stream' => true, 'repeat_last_n' => 1024]));
         } catch (PlatformException|AgentException|HttpClientException $e) {
             throw new GenerationFailedException('The reply generation failed.', previous: $e);
         }
