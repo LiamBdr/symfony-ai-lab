@@ -8,6 +8,15 @@ enum Author: string
     case Ada = 'ada';
     case Visitor = 'visitor';
 
+    public static function addressedIn(string $text): ?self
+    {
+        if (1 !== preg_match('/(?<!\p{L})('.self::Ada->value.'|'.self::Alan->value.')(?!\p{L})/iu', $text, $match)) {
+            return null;
+        }
+
+        return self::from(mb_strtolower($match[1]));
+    }
+
     public function isAgent(): bool
     {
         return self::Visitor !== $this;

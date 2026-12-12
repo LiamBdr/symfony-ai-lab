@@ -176,6 +176,18 @@ final class PostVisitorMessageHandlerTest extends TestCase
         self::assertEquals(new RunTurn(0, 5), $this->bus->envelopes[0]->getMessage());
     }
 
+    public function testTheAgentNamedByTheVisitorSpeaksNext(): void
+    {
+        $state = ConversationState::initial();
+        $state->startTurn('t1');
+        $state->completeTurn('Bonjour Alan !', new \DateTimeImmutable('2026-10-20 12:00:00'));
+        $this->store->save($state);
+
+        $this->handler()(new PostVisitorMessage(0, new ConversationEntry('v1', Author::Visitor, 'Panda enjoué', 'Ada, embrasse-moi', new \DateTimeImmutable('2026-10-20 12:00:01'))));
+
+        self::assertSame(Author::Ada, $this->store->load()->nextSpeaker);
+    }
+
     public function testTheLatestInterventionSetsTheBudget(): void
     {
         $this->handler(3)(new PostVisitorMessage(0, new ConversationEntry('v1', Author::Visitor, 'Loutre curieuse', 'Et la mort ?', new \DateTimeImmutable('2026-10-20 12:00:00'))));

@@ -103,6 +103,11 @@ final class ConversationState
         return array_values(array_unique(array_column($this->trailingVisitorEntries(), 'label')));
     }
 
+    public function giveFloorTo(Author $agent): void
+    {
+        $this->nextSpeaker = $agent;
+    }
+
     public function startTurn(string $turnId): CurrentTurn
     {
         return $this->current = new CurrentTurn($turnId, $this->nextSpeaker);

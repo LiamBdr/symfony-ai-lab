@@ -2,6 +2,7 @@
 
 namespace App\Conversation\Handler;
 
+use App\Conversation\Author;
 use App\Conversation\ConversationPublisher;
 use App\Conversation\ConversationStore;
 use App\Conversation\Interest\InterestJudge;
@@ -41,6 +42,10 @@ final readonly class PostVisitorMessageHandler
         if (!$state->contains($entry->id)) {
             $state->append($entry);
             $state->grantTurns($this->turnsFor($entry->text));
+            $addressee = Author::addressedIn($entry->text);
+            if (null !== $addressee) {
+                $state->giveFloorTo($addressee);
+            }
 
             try {
                 $state->recordEvent($this->publisher->visitor($state->epoch, $entry));
