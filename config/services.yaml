@@ -15,6 +15,15 @@ services:
     App\:
         resource: '../src/'
 
-    Symfony\AI\Agent\Bridge\Ollama\Ollama:
-        arguments:
-            $apiKey: '%env(OLLAMA_API_KEY)%'
+when@test:
+    services:
+        logger:
+            class: Psr\Log\NullLogger
+        Symfony\Component\RateLimiter\Storage\InMemoryStorage: ~
+        App\Tests\Support\RecordingHub:
+            public: true
+        mercure.hub.default: '@App\Tests\Support\RecordingHub'
+        messenger.transport.in_memory.factory:
+            class: App\Tests\Support\PersistentInMemoryTransportFactory
+            arguments: ['@clock']
+            tags: ['messenger.transport_factory']

@@ -1,0 +1,43 @@
+framework:
+    messenger:
+        failure_transport: failed
+
+        transports:
+            conversation_control:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    stream: conversation_control
+                    redeliver_timeout: 180
+                    lazy: true
+                retry_strategy:
+                    max_retries: 3
+                    delay: 1000
+                    multiplier: 2
+            conversation_turns:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    stream: conversation_turns
+                    redeliver_timeout: 180
+                    lazy: true
+                retry_strategy:
+                    max_retries: 3
+                    delay: 2000
+                    multiplier: 2
+            failed:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    stream: conversation_failed
+                    lazy: true
+
+        routing:
+            App\Conversation\Message\PostVisitorMessage: conversation_control
+            App\Conversation\Message\ResetConversation: conversation_control
+            App\Conversation\Message\RunTurn: conversation_turns
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                conversation_control: 'in-memory://'
+                conversation_turns: 'in-memory://'
+                failed: 'in-memory://'

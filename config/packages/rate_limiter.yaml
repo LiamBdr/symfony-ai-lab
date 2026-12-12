@@ -1,6 +1,24 @@
 framework:
     rate_limiter:
-        chat:
+        conversation_message:
             policy: sliding_window
-            limit: 10
-            interval: '1 minute'
+            limit: 1
+            interval: '30 seconds'
+        conversation_reset:
+            policy: fixed_window
+            limit: 1
+            interval: '5 minutes'
+
+when@dev:
+    framework:
+        rate_limiter:
+            conversation_message:
+                limit: 10
+
+when@test:
+    framework:
+        rate_limiter:
+            conversation_message:
+                storage_service: Symfony\Component\RateLimiter\Storage\InMemoryStorage
+            conversation_reset:
+                storage_service: Symfony\Component\RateLimiter\Storage\InMemoryStorage

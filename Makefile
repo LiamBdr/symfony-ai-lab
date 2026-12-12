@@ -11,7 +11,7 @@ SYMFONY  = $(PHP) bin/console
 
 # Misc
 .DEFAULT_GOAL = help
-.PHONY        : help build up start down logs sh composer vendor sf cc test lint lint-fix lint-twig-fix stan tw before-commit
+.PHONY        : help build up start down logs sh composer vendor sf cc test lint lint-fix lint-twig-fix stan tw before-commit worker-restart worker-logs
 
 ## —— 🎵 🐳 The Symfony Docker Makefile 🐳 🎵 ——————————————————————————————————
 help: ## Outputs this help screen
@@ -76,3 +76,9 @@ sf: ## List all Symfony commands or pass the parameter "c=" to run a given comma
 
 cc: c=c:c ## Clear the cache
 cc: sf
+
+worker-restart: ## Gracefully restart the Messenger worker (after PHP code changes)
+	@$(SYMFONY) messenger:stop-workers
+
+worker-logs: ## Follow the Messenger worker logs
+	@$(DOCKER_COMP) logs --tail=50 --follow worker

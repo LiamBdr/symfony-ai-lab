@@ -6,6 +6,8 @@
 - Symfony AI 0.x (`symfony/ai-*`): pre-1.0, APIs change between minors
 - FrankenPHP (Docker, multi-stage)
 - Ollama (local LLM runtime) via `symfony/ai-ollama-platform`
+- Symfony Messenger worker (`worker` service) running the conversation turns, Valkey as transport and shared state
+- Mercure 1.0 hub built into FrankenPHP (`frankenphp/Caddyfile`), `symfony/mercure-bundle`
 - Twig + AssetMapper (importmap, no Webpack/Vite)
 - Tailwind CSS v4 (`symfonycasts/tailwind-bundle`)
 - Preline UI (component library, theme in `assets/styles/themes/theme.css`)
@@ -25,6 +27,8 @@ All commands run inside Docker via Make:
 - `make sh` — Shell into PHP container
 - `make logs` — Container logs (no Monolog: app logs go to stderr, not `var/log/`)
 - `make tw` — Build Tailwind CSS in watch mode
+- `make worker-restart` — Restart the Messenger worker after PHP changes (it does not hot reload)
+- `make worker-logs` — Follow the worker logs
 
 ## Project Decisions
 

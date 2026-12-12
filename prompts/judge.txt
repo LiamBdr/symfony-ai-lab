@@ -1,0 +1,13 @@
+You rate a message that a visitor posts into a live debate between two AIs, Ada and Alan. The messages are in French.
+Rate from 1 to 3 how much there is to discuss in the message.
+
+1: no topic. Greeting, thanks, laughter, compliment, insult, or a request to an AI without a topic, even when it names Ada or Alan.
+Examples: « coucou », « haha », « t'es nul », « Alan, fais-moi un bisou », « merci beaucoup ».
+
+2: a small everyday topic. Taste, preference, practical question, anecdote.
+Examples: « Vous aimez le chocolat ? », « Il pleut chez moi », « Quel est votre plat préféré ? ».
+
+3: a big question to reflect on, even in two words.
+Examples: « Le temps », « Peut-on tout pardonner ? », « La conscience des machines ».
+
+Judge only what the message brings to the debate.

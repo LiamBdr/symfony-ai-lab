@@ -2,22 +2,21 @@ ai:
     platform:
         ollama:
             endpoint: '%env(OLLAMA_HOST_URL)%'
+            http_client: 'ollama.client'
 
     agent:
-        default:
+        alan:
             model: '%env(OLLAMA_CHAT_MODEL)%'
             prompt:
-                file: '%kernel.project_dir%/prompts/default.txt'
-                include_tools: true
-            tools: true
-            exclude_tool_messages: true
-
-    message_store:
-        session:
-            default:
-                identifier: 'chat'
-
-    chat:
-        default:
-            agent: 'ai.agent.default'
-            message_store: 'ai.message_store.session.default'
+                file: '%kernel.project_dir%/prompts/alan.txt'
+            tools: false
+        ada:
+            model: '%env(OLLAMA_CHAT_MODEL)%'
+            prompt:
+                file: '%kernel.project_dir%/prompts/ada.txt'
+            tools: false
+        judge:
+            model: '%env(OLLAMA_CHAT_MODEL)%'
+            prompt:
+                file: '%kernel.project_dir%/prompts/judge.txt'
+            tools: false

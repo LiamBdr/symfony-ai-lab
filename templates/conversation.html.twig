@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ipséitech · Symfony AI Lab{% endblock %}
+
+{% block body %}
+    {% set status = available ? state.status.value : 'offline' %}
+    {% set status_labels = {running: 'En direct', paused: 'Reprise…', unavailable: 'Agents momentanément indisponibles', waiting: 'En attente d’une intervention', reconnecting: 'Reconnexion…', offline: 'Conversation momentanément indisponible'} %}
+
+    <main class="flex h-screen flex-col justify-between pb-4 pt-14" {{ stimulus_controller('conversation', {
+        hubUrl: mercure(constant('App\\Conversation\\ConversationPublisher::TOPIC')),
+        lastEventId: state.lastEventId ?? '',
+        epoch: state.epoch,
+        status: status,
+        statusLabels: status_labels,
+        messageUrl: path('app_conversation_message'),
+        resetUrl: path('app_conversation_reset'),
+        csrfToken: csrf_token('conversation'),
+        maxLength: constant('App\\Dto\\VisitorMessageInput::MAX_LENGTH'),
+    }) }}>
+        <div data-conversation-target="scroller" class="scrollbar-subtle mx-auto flex flex-1 overflow-y-auto w-full flex-col px-4 pb-10 sm:px-6 md:max-w-3xl lg:px-8">
+            <twig:Chat:Welcome :statusLabel="status_labels[status]" />
+
+            <div data-conversation-target="list" class="mt-6 flex flex-col">
+                {% for entry in state.messages %}
+                    <twig:Chat:Bubble :id="entry.id" :author="entry.author.value" :label="entry.label" :text="entry.text" />
+                {% endfor %}
+            </div>
+
+            <div data-conversation-target="typing" class="py-4 {{ state.current ? '' : 'hidden' }}">
+                <div data-controller="chat-loader" data-chat-loader-active-value="{{ state.current ? 'true' : 'false' }}" role="status" aria-live="polite" class="inline-flex items-baseline gap-[0.6ch] text-xs font-mono leading-5 text-foreground opacity-55">
+                    <span data-chat-loader-target="spinner" aria-hidden="true">⣾</span>
+                    <span class="mt-0.5"><span data-role="typing-label">{{ state.current.speaker.label ?? '' }}</span> écrit…</span>
+                </div>
+            </div>
+        </div>
+
+        <twig:Chat:Composer />
+        <twig:Chat:BubbleTemplates />
+    </main>
+{% endblock %}

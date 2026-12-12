@@ -1,4 +1,15 @@
 ---
+x-app-environment: &app-environment
+  DEFAULT_URI: ${DEFAULT_URI:-https://localhost}
+  OLLAMA_HOST_URL: ${OLLAMA_HOST_URL:-http://ollama:11434}
+  OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen3.5:2b}
+  REDIS_URL: ${REDIS_URL:-redis://valkey:6379}
+  MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:-redis://valkey:6379}
+  MERCURE_URL: ${CADDY_MERCURE_URL:-http://php/.well-known/mercure}
+  MERCURE_PUBLIC_URL: ${CADDY_MERCURE_PUBLIC_URL:-https://localhost/.well-known/mercure}
+  MERCURE_JWT_SECRET: ${CADDY_MERCURE_JWT_SECRET:-!ChangeThisMercureHubJWTSecretKey!}
+  MERCURE_JWT_ISSUER: ${CADDY_MERCURE_JWT_ISSUER:-https://localhost}
+
 services:
   php:
     build:
@@ -7,19 +18,62 @@ services:
       target: frankenphp_prod
     restart: unless-stopped
     environment:
+      <<: *app-environment
       SERVER_NAME: ${SERVER_NAME:-localhost}, php:80
-      DEFAULT_URI: ${DEFAULT_URI:-https://localhost}
-      OLLAMA_HOST_URL: ${OLLAMA_HOST_URL:-http://ollama:11434}
-      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen3.5:2b}
       SYMFONY_TRUSTED_PROXIES: ${SYMFONY_TRUSTED_PROXIES:-127.0.0.1,REMOTE_ADDR}
+      MERCURE_PUBLISHER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET:-!ChangeThisMercureHubJWTSecretKey!}
+      MERCURE_SUBSCRIBER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET:-!ChangeThisMercureHubJWTSecretKey!}
+      MERCURE_TRUSTED_ISSUERS: ${CADDY_MERCURE_JWT_ISSUER:-https://localhost}
     volumes:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
       ollama:
         condition: service_healthy
+      valkey:
+        condition: service_healthy
     networks:
       - default
+      - internal
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frankenphp_prod
+    restart: unless-stopped
+    command: ["php", "bin/console", "messenger:consume", "conversation_control", "conversation_turns", "--time-limit=3600", "--memory-limit=256M"]
+    stop_grace_period: 120s
+    environment:
+      <<: *app-environment
+    healthcheck:
+      disable: true
+    depends_on:
+      php:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    networks:
+      - internal
+
+  valkey:
+    image: valkey/valkey:8.1-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
       - internal
 
 # Mercure is installed as a Caddy module, prevent the Flex recipe from installing another service
@@ -64,3 +118,4 @@ volumes:
 ###< symfony/mercure-bundle ###
 
   ollama_data:
+  valkey_data:

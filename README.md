@@ -1,10 +1,10 @@
 # Symfony AI Lab
 
-> Self-hosted, private AI chat powered by the `symfony/ai` bundle, Ollama and FrankenPHP. No API keys, no cloud.
+> Self-hosted live conversation between two AI agents, powered by the `symfony/ai` bundle, Mercure, Ollama and FrankenPHP. No API keys, no cloud.
 
 [![CI](https://github.com/LiamBdr/symfony-ai-lab/actions/workflows/ci.yaml/badge.svg)](https://github.com/LiamBdr/symfony-ai-lab/actions/workflows/ci.yaml)
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Symfony 8.0](https://img.shields.io/badge/Symfony-8.0-000000?logo=symfony&logoColor=white)](https://symfony.com/)
+[![Symfony 8.1](https://img.shields.io/badge/Symfony-8.1-000000?logo=symfony&logoColor=white)](https://symfony.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 🤖 **Live demo** → [ai.ipseitech.com](https://ai.ipseitech.com)
@@ -25,13 +25,14 @@
 
 ## About
 
-Symfony AI Lab is a reference implementation of the [`symfony/ai`](https://github.com/symfony/ai) bundle, the official AI integration for Symfony. It ships a ready-to-deploy private chat interface backed by [Ollama](https://ollama.com/). No API keys, no external LLM provider, everything runs on your own hardware.
+Symfony AI Lab is a reference implementation of the [`symfony/ai`](https://github.com/symfony/ai) bundle, the official AI integration for Symfony. It runs a public, live conversation between two agents (Ada and Alan) that every visitor watches in real time and can join, backed by [Ollama](https://ollama.com/). No API keys, no external LLM provider, everything runs on your own hardware.
 
 ## Features
 
-- AI Agent built on `symfony/ai-agent`, orchestrates the conversation through a composable input-processor pipeline
+- Two AI agents (Ada and Alan) built on `symfony/ai-agent`, talking autonomously in French
+- Live, shared conversation broadcast with [Mercure](https://mercure.rocks/) 1.0 (built into FrankenPHP); visitors can intervene and reset it
+- Turns run in a dedicated Symfony Messenger worker; the conversation pauses when nobody is watching
 - Local LLMs with Ollama (model swappable via a single environment variable)
-- Session-scoped chat history (`symfony/ai-session-message-store`)
 - Preline UI + Tailwind CSS v4, served through AssetMapper
 - FrankenPHP worker mode with automatic HTTPS
 - Production-ready multi-stage Docker image
@@ -42,8 +43,9 @@ Symfony AI Lab is a reference implementation of the [`symfony/ai`](https://githu
 | Layer | Tech |
 | --- | --- |
 | Runtime | [FrankenPHP](https://frankenphp.dev), [Caddy](https://caddyserver.com/) |
-| Framework | [Symfony 8.0](https://symfony.com/), PHP 8.5 |
-| AI | [`symfony/ai-agent`](https://github.com/symfony/ai), `symfony/ai-bundle`, `symfony/ai-chat`, `symfony/ai-session-message-store`, `symfony/ai-ollama-platform`, [Ollama](https://ollama.com/) |
+| Framework | [Symfony 8.1](https://symfony.com/), PHP 8.5, Messenger, Mercure |
+| AI | [`symfony/ai-agent`](https://github.com/symfony/ai), `symfony/ai-bundle`, `symfony/ai-ollama-platform`, [Ollama](https://ollama.com/) |
+| Infrastructure | [Valkey](https://valkey.io/) (Messenger transport, shared state, rate limiting) |
 | Frontend | Twig, AssetMapper, [Tailwind CSS v4](https://tailwindcss.com/), [Preline UI](https://preline.co/), Symfony UX
 | Tooling | PHPUnit 13, [PHPStan](https://phpstan.org/), [PHP CS Fixer](https://cs.symfony.com/) |
 
@@ -62,6 +64,7 @@ cd symfony-ai-lab
 docker compose build --pull --no-cache
 docker compose up --wait
 docker compose exec php composer install
+docker compose exec php bin/console messenger:setup-transports
 docker compose exec php bin/console tailwind:build
 docker compose exec ollama ollama pull qwen3.5:2b
 ```
@@ -79,6 +82,10 @@ Copy `.env` to `.env.local` and override any of the following:
 | `OLLAMA_HOST_URL` | `http://ollama:11434` | Ollama API endpoint |
 | `OLLAMA_CHAT_MODEL` | `qwen3.5:2b` | Model name pulled in Ollama |
 | `SERVER_NAME` | `localhost` | Caddy server name(s) |
+| `CADDY_MERCURE_JWT_SECRET` | `!ChangeThisMercureHubJWTSecretKey!` | Mercure hub signing key (≥ 256 bits, **required in production**: the production Compose file refuses to start without it) |
+| `CADDY_MERCURE_JWT_ISSUER` | `https://localhost` | Trusted issuer of the Mercure access tokens |
+| `CADDY_MERCURE_PUBLIC_URL` | `https://localhost/.well-known/mercure` | Public URL of the Mercure hub (**required in production**) |
+| `REDIS_URL` / `MESSENGER_TRANSPORT_DSN` | `redis://valkey:6379` | Valkey connection |
 | `UMAMI_SCRIPT_URL` | *(empty)* | Umami tracker script URL (optional) |
 | `UMAMI_WEBSITE_ID` | *(empty)* | Umami website ID (optional) |
 
@@ -95,6 +102,8 @@ All commands run inside the PHP container, no local PHP install required.
 | `make lint` / `make lint-fix` | Check / fix PHP code style |
 | `make stan` | PHPStan static analysis |
 | `make tw` | Build Tailwind CSS in watch mode |
+| `make worker-restart` | Gracefully restart the Messenger worker (needed after PHP changes) |
+| `make worker-logs` | Follow the worker logs |
 | `make before-commit` | Lint-fix + PHPStan + tests (pre-commit gate) |
 
 ## Self-hosting in Production
