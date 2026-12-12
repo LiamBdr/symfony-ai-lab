@@ -17,6 +17,8 @@ services:
 
 when@test:
     services:
+        logger:
+            class: Psr\Log\NullLogger
         Symfony\Component\RateLimiter\Storage\InMemoryStorage: ~
         App\Tests\Support\RecordingHub:
             public: true
